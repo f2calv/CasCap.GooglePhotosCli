@@ -12,7 +12,9 @@ For source development, use a stable .NET 11 SDK and build from the repository r
 dotnet build CasCap.GooglePhotosCli.Release.slnx -c Release
 ```
 
-Release resolves the published `CasCap.Api.GooglePhotos` package. Debug instead requires its sibling source checkout because the [project](CasCap.GooglePhotosCli.csproj) uses a configuration-conditional project reference.
+Release resolves the published `CasCap.Api.GooglePhotos` 4.1.1 and `CasCap.Common.Configuration`
+5.3.0 packages. Debug instead requires both sibling source checkouts because the
+[project](CasCap.GooglePhotosCli.csproj) uses configuration-conditional project references.
 
 ## Command Surface
 
@@ -30,12 +32,13 @@ There is no Picker command, whole-library sync or duplicate-media scan. `albums 
 
 ## Dependency Graph
 
-These are the tool's seven direct runtime package references in Release configuration.
-Debug replaces only the Google Photos library with a sibling project reference.
+These are the tool's eight direct runtime package references in Release configuration.
+Debug replaces the Google Photos and configuration libraries with sibling project references.
 
 ```mermaid
 graph TD
   tool([googlephotos]) --> photos[CasCap.Api.GooglePhotos]
+  tool --> configuration[CasCap.Common.Configuration]
   tool --> tables[BetterConsoleTables]
   tool --> command[McMaster.Extensions.CommandLineUtils]
   tool --> hostingcommand[McMaster.Extensions.Hosting.CommandLine]
@@ -45,7 +48,7 @@ graph TD
   classDef owned fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a
   classDef published fill:#dcfce7,stroke:#15803d,color:#14532d
   class tool owned
-  class photos,tables,command,hostingcommand,secrets,hosting,progress published
+  class photos,configuration,tables,command,hostingcommand,secrets,hosting,progress published
 ```
 
 ## Configuration Hierarchy
@@ -54,10 +57,11 @@ The [AppHost](AppHost.cs) loads these providers in order; later values override 
 
 1. Shipped `appsettings.json`
 2. Working-directory `appsettings.json`
-3. Tool User Secrets
-4. Environment variables
+3. Optional working-directory `appsettings.Local.json`
+4. Tool User Secrets
+5. Environment variables
 
-Configuration binds to the concrete [GooglePhotosOptions](https://github.com/f2calv/CasCap.Api.GooglePhotos/blob/4.0.8/src/CasCap.Api.GooglePhotos/Models/GooglePhotosOptions.cs) type at `CasCap:GooglePhotosOptions` (linked to the published dependency's definition). Required user/client credentials and scopes are documented in the [root configuration examples](../../README.md#configuration-examples). The [shipped defaults](appsettings.json) request the three supported Library API scopes.
+Configuration binds to the concrete [GooglePhotosOptions](https://github.com/f2calv/CasCap.Api.GooglePhotos/blob/4.1.1/src/CasCap.Api.GooglePhotos/Models/GooglePhotosOptions.cs) type at `CasCap:GooglePhotosOptions` (linked to the published dependency's definition). Required user/client credentials and scopes are documented in the [root configuration examples](../../README.md#configuration-examples). The [shipped defaults](appsettings.json) request the three supported Library API scopes. The local overlay is gitignored, never published or packed, and does not reload at runtime.
 
 Host startup validation is removed so help can be parsed without credentials. Options validation still runs when an API command first resolves the lazy client, and logout still reads validated options. The default OAuth cache is the platform application-data directory plus `googlephotos/auth`; logout recursively deletes the configured cache directory.
 

@@ -44,8 +44,6 @@
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)'=='Release'">
     <PackageReference Include="CasCap.Api.GooglePhotos" />
-    <!-- TODO: Advance the configuration package pin after AddGlobalToolConfiguration ships in the
-         next immutable CasCap.Common release; Debug uses source rather than duplicating the helper. -->
     <PackageReference Include="CasCap.Common.Configuration" />
   </ItemGroup>
 
