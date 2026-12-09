@@ -20,7 +20,10 @@ Google's [Photos API restrictions](https://developers.google.com/photos/support/
 
 ## Quick Start
 
-Install the [.NET SDK](https://dotnet.microsoft.com/download/dotnet) to manage global tools and the runtime required by your selected [NuGet tool version](https://www.nuget.org/packages/googlephotos). This checkout targets `net10.0` and `net11.0` and requires a stable .NET 11 SDK; that does not imply a .NET 11 tool version has been published.
+Install the [.NET SDK](https://dotnet.microsoft.com/download/dotnet) to manage global tools.
+Published `googlephotos` 1.2.0 and this checkout provide `net10.0` and `net11.0` assets; the selected
+asset requires the matching .NET and ASP.NET Core runtimes, both included in the SDK.
+Building this checkout requires a stable .NET 11 SDK.
 
 ```powershell
 dotnet tool install --global googlephotos
@@ -46,7 +49,11 @@ Full setup guidance lives in the [library documentation](https://github.com/f2ca
 
 ## Configuration
 
-The concrete [GooglePhotosOptions](https://github.com/f2calv/CasCap.Api.GooglePhotos/blob/4.0.8/src/CasCap.Api.GooglePhotos/Models/GooglePhotosOptions.cs) configuration is bound at `CasCap:GooglePhotosOptions`. The [host configuration](https://github.com/f2calv/CasCap.GooglePhotosCli/blob/6bd51e8/src/CasCap.GooglePhotosCli/AppHost.cs) loads, in ascending precedence, shipped `appsettings.json`, working-directory `appsettings.json`, the tool's .NET User Secrets, and environment variables. Command-line options do not provide credential overrides.
+The concrete [GooglePhotosOptions](https://github.com/f2calv/CasCap.Api.GooglePhotos/blob/4.1.1/src/CasCap.Api.GooglePhotos/Models/GooglePhotosOptions.cs) configuration is bound at `CasCap:GooglePhotosOptions`. The current [host configuration](https://github.com/f2calv/CasCap.GooglePhotosCli/blob/main/src/CasCap.GooglePhotosCli/AppHost.cs) loads, in ascending precedence, shipped `appsettings.json`, working-directory `appsettings.json`, optional working-directory `appsettings.Local.json`, the tool's .NET User Secrets, and environment variables. Command-line options do not provide credential overrides.
+
+The local overlay is gitignored and does not enable JSON reload. User Secrets override duplicate
+local values. When updating from `googlephotos` 1.2.0, existing `appsettings.json` files continue to
+work; move private working-directory overrides to `appsettings.Local.json` to keep them out of Git.
 
 Do not edit the installed tool store. For the current checkout, supply credentials in your shell:
 
@@ -60,7 +67,8 @@ $env:CasCap__GooglePhotosOptions__ClientSecret = "your-client-secret"
 
 ## Configuration Examples
 
-A minimal working-directory `appsettings.json` for read-only listing/downloading (replace the synthetic credentials locally and keep the file out of Git):
+A minimal working-directory `appsettings.Local.json` for read-only listing/downloading
+(replace the synthetic credentials locally; the file is gitignored):
 
 ```json
 {
@@ -210,7 +218,9 @@ dotnet build CasCap.GooglePhotosCli.Release.slnx -c Release
 dotnet test --solution CasCap.GooglePhotosCli.Release.slnx -c Release --no-build --no-restore --max-parallel-test-modules 1
 ```
 
-The Debug configuration resolves `CasCap.Api.GooglePhotos` through a sibling local project reference. Release uses the published NuGet dependency; no sibling checkout is required.
+Debug resolves `CasCap.Api.GooglePhotos` and `CasCap.Common.Configuration` through sibling local
+project references. Release uses the published `CasCap.Api.GooglePhotos` 4.1.1 and
+`CasCap.Common.Configuration` 5.3.0 packages; no sibling checkout is required.
 Run these commands from the repository root. The test suite is entirely offline; do not run
 authenticated commands merely to validate a dependency update.
 
